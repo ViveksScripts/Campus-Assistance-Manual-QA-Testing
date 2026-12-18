@@ -9,7 +9,7 @@ CSJMU Sahayak helps students find services, ask questions and track support requ
 | Run | Environment | Executed | Passed | Failed | Evidence |
 | --- | --- | ---: | ---: | ---: | --- |
 | Manual · 18 Dec 2026 | Windows, Chrome and ChatGPT in-app browser | 29 | 28 | 1 | [Execution notes](Evidence.md) |
-| Selenium · [Run 1](https://github.com/ViveksScripts/Campus-Assistance-Manual-QA-Testing/actions/runs/50292543900) | Ubuntu, headless Chrome, Python 3.12 | 5 | 4 | 1 | [Execution log](https://github.com/ViveksScripts/Campus-Assistance-Manual-QA-Testing/blob/main/Evidence/run.txt) |
+| Selenium · [Run 3](https://github.com/ViveksScripts/Campus-Assistance-Manual-QA-Testing/actions/runs/50294649870) | Ubuntu, headless Chrome, Python 3.12 | 7 | 6 | 1 | [Execution log](https://github.com/ViveksScripts/Campus-Assistance-Manual-QA-Testing/blob/main/Evidence/run.txt) |
 
 Both runs identified **one shared defect**. The automated tests repeat selected manual scenarios, so the counts overlap.
 
@@ -30,7 +30,7 @@ Ask the [assistant](https://campusassistance.vercel.app/assistant) “I lost my 
 
 ## Manual QA
 
-[Download test cases](Campus-Assistance-Test-Cases.xlsx) · [Read observations](Evidence.md) · [Browse all eight screenshots](Evidence/)
+[Download test cases](Campus-Assistance-Test-Cases.xlsx) · [Read observations](Evidence.md) · [Browse all ten screenshots](Evidence/)
 
 | Case IDs | Coverage | Passed / executed |
 | --- | --- | ---: |
@@ -46,13 +46,15 @@ The manual Admission request **CSJMU-2048** remained Pending after reload. Each 
 
 [Python suite](Selenium-Automation/suite.py) · [Workflow](.github/workflows/campus.yml) · [Latest log](Evidence/run.txt)
 
-| Test | What it checks | Run 1 | Screenshot |
-| --- | --- | --- | --- |
-| test_catalogue | Mixed-case search and no matches | Pass | [Hostel](Evidence/TC-06-hostel.png) · [Empty result](Evidence/TC-08-empty.png) |
-| test_validation | All three required field errors | Pass | [Validation](Evidence/TC-15-required.png) |
-| test_ticket | Submission, reload, missing ID and lowercase recovery | Pass | [Created](Evidence/TC-17-created.png) · [Tracked](Evidence/TC-21-tracked.png) |
-| test_admin_blank | Rejection of empty credentials | Pass | [Login](Evidence/TC-22-login.png) |
-| test_lost_card | Chat guidance compared with the service page | Fail · BUG-01 | [Chat](Evidence/TC-25-assistant.png) · [Documents](Evidence/TC-26-documents.png) |
+Each page script runs independently. [suite.py](Selenium-Automation/suite.py) shares the Chrome setup and discovers all five scripts. Each test gets a fresh browser session.
+
+| Page script | Checks | Evidence |
+| --- | --- | --- |
+| [test_services.py](Selenium-Automation/test_services.py) | Mixed case, no matches and clearing the filter | [Hostel](Evidence/TC-06-hostel.png) · [Empty](Evidence/TC-08-empty.png) |
+| [test_request.py](Selenium-Automation/test_request.py) | Required fields, preselected ID Card and whitespace rejection | [Blank](Evidence/TC-15-required.png) · [Whitespace](Evidence/TC-28-whitespace.png) |
+| [test_tracking.py](Selenium-Automation/test_tracking.py) | Create a ticket, reload, search an unknown ID and recover using lowercase | [Submitted](Evidence/TC-17-created.png) · [Tracked](Evidence/TC-21-tracked.png) |
+| [test_admin.py](Selenium-Automation/test_admin.py) | Reject a blank login | [Validation](Evidence/TC-22-login.png) |
+| [test_assistant.py](Selenium-Automation/test_assistant.py) | Unknown question to support form and lost-card guidance | [Fallback](Evidence/TC-14-fallback.png) · [Reply](Evidence/TC-25-assistant.png) · [Requirements](Evidence/TC-26-documents.png) |
 
 ### Run locally
 
@@ -63,7 +65,9 @@ python -m pip install selenium==4.29.0
 python Selenium-Automation/suite.py
 ~~~
 
-Each test opens a fresh Chrome session. The suite writes PNG files to Evidence and prints results to the terminal. A failed assertion returns a nonzero exit code. Run 1 is red because the lost-card assertion failed.
+To run only the service page, use `python Selenium-Automation/test_services.py`. Substitute any script listed above for another page.
+
+Each test opens a fresh Chrome session. The suite writes PNG files to Evidence and prints results to the terminal. A failed assertion returns a nonzero exit code. Run 3 is red because the lost-card assertion failed.
 
 ### Run on GitHub
 
