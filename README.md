@@ -1,48 +1,74 @@
-# Campus Assistance · Manual QA Testing
+# Campus Assistance | Manual QA & Selenium
 
-[Live application](https://campusassistance.vercel.app/) · [HelpDesk source code](https://github.com/ViveksScripts/HelpDesk) · [Vivek Yadav](https://github.com/ViveksScripts)
+[Live demo](https://campusassistance.vercel.app/) · [Application source](https://github.com/ViveksScripts/HelpDesk) · [Vivek Yadav](https://github.com/ViveksScripts) · [GitHub Actions](https://github.com/ViveksScripts/Campus-Assistance-Manual-QA-Testing/actions)
 
-Campus Assistance, also called **CSJMU Sahayak**, helps students find university services, ask questions and track support requests. This repository documents a manual test run on the deployed student demo.
+CSJMU Sahayak helps students find services, ask questions and track support requests. This QA review follows a student from the first search through ticket creation and checks whether the assistant gives advice consistent with the service catalogue.
 
-## Test execution summary
+## Results at a glance
 
-**18 December 2026** · Windows · Google Chrome and the ChatGPT in-app browser
+| Run | Environment | Executed | Passed | Failed | Evidence |
+| --- | --- | ---: | ---: | ---: | --- |
+| Manual · 18 Dec 2026 | Windows, Chrome and ChatGPT in-app browser | 29 | 28 | 1 | [Execution notes](Evidence.md) |
+| Selenium · [Run 1](https://github.com/ViveksScripts/Campus-Assistance-Manual-QA-Testing/actions/runs/50292543900) | Ubuntu, headless Chrome, Python 3.12 | 5 | 4 | 1 | [Execution log](https://github.com/ViveksScripts/Campus-Assistance-Manual-QA-Testing/blob/main/Evidence/run.txt) |
 
-| Area | Cases | Passed | Failed |
-| --- | --- | ---: | ---: |
-| Home, navigation and service search | TC-01–10 | 10 | 0 |
-| Assistant and ID Card details | TC-11–14, TC-24–26 | 6 | 1 |
-| Request form and confirmation | TC-15–18, TC-27–28 | 6 | 0 |
-| Ticket tracking | TC-19–21, TC-23 | 4 | 0 |
-| Admin sign-in and roadmap labels | TC-22, TC-29 | 2 | 0 |
-| **Total** | **29 executed** | **28** | **1** |
+Both runs identified **one shared defect**. The automated tests repeat selected manual scenarios, so the counts overlap.
 
-The admission request reached **Pending** and remained visible after a reload. The one failure involved lost-card guidance. The assistant left out a document listed on the service page.
+## BUG-01 · Lost ID card instructions
 
-## QA documentation
+**Open** · Medium severity · P2 suggested priority · [Bug report workbook](Campus-Assistance-Bug-Reports.xlsx)
 
-| File | What it contains |
+Ask the [assistant](https://campusassistance.vercel.app/assistant) “I lost my ID card. How do I get a duplicate?” Then follow **View ID Card details**. The reply repeats the question as a suggestion and skips a document a student may need before visiting the desk.
+
+| TC-25 · Assistant answer | TC-26 · Service requirements |
 | --- | --- |
-| [Manual test cases · Excel](Campus-Assistance-Test-Cases.xlsx) | Steps, inputs, expected and actual results, browser, status and linked defect ID for every check |
-| [Bug reports · Excel](Campus-Assistance-Bug-Reports.xlsx) | Reproduction steps, impact rating, suggested priority and status |
-| [Execution evidence · Markdown](Evidence.md) | Observed messages, synthetic ticket history and the two attempts that reproduced BUG-01 |
+| ![Generic issue instructions in chat](Evidence/TC-25-assistant.png) | ![Lost-card complaint requirement on the service page](Evidence/TC-26-documents.png) |
+| Lists the standard card issue steps. | Lists an FIR or written complaint copy for a lost card. |
 
-## Open defect · BUG-01
+**Workaround** — Open [ID Card details](https://campusassistance.vercel.app/services/id-card) and review Required documents. The comparison uses the demo's own guidance. It does not establish official university policy.
 
-**Lost-card FAQ repeats the question and omits a required document**  
-Medium severity · P2 suggested priority · [Read the comparison](Evidence.md)
+**Retest** — Check both the suggested question and a fresh chat. Confirm the answer mentions the lost-card document and does not suggest the same question again. Selenium checks for FIR or complaint in the chat page text. The repeated suggestion needs manual review.
 
-Ask the [assistant](https://campusassistance.vercel.app/assistant) “I lost my ID card. How do I get a duplicate?” The reply describes the standard issue process and offers the same question again. The [ID Card page](https://campusassistance.vercel.app/services/id-card) lists an FIR or written complaint copy for a lost card. Students can open **View ID Card details** to see the requirement.
+## Manual QA
 
-## Repeat the ticket check
+[Download test cases](Campus-Assistance-Test-Cases.xlsx) · [Read observations](Evidence.md) · [Browse all eight screenshots](Evidence/)
 
-1. Open [Raise a Request](https://campusassistance.vercel.app/new-request). Use **Demo Student**, leave enrollment blank and select **Admission**.
-2. Enter “Please confirm which documents are required for admission.” Submit once and save the generated ID.
-3. Open [Track](https://campusassistance.vercel.app/track) in the same browser session. Search for the ID in lowercase.
-4. Compare the category, description and status with the submitted request. Reload and check the list again.
+| Case IDs | Coverage | Passed / executed |
+| --- | --- | ---: |
+| TC-01–10 | Home, compact navigation, service count, search and recovery | 10 / 10 |
+| TC-11–14, TC-24–26 | Assistant, fallback, ID Card details and consistency | 6 / 7 |
+| TC-15–18, TC-27–28 | Required fields, optional enrollment, category handoff and submission | 6 / 6 |
+| TC-19–21, TC-23 | Missing ID, lowercase lookup and reload persistence | 4 / 4 |
+| TC-22, TC-29 | Blank admin login and roadmap preview labels | 2 / 2 |
 
-## Scope and limits
+The manual Admission request **CSJMU-2048** remained Pending after reload. Each automated run creates its own synthetic request and reads the generated ID. Screenshots can therefore show a different number.
 
-The run covered visible behavior, including invalid inputs and recovery. A negative test passed when the application rejected invalid input as expected. The compact menu was checked in a narrow desktop window. The roadmap check covered preview labels only.
+## Selenium automation
 
-Admin coverage ends at rejection of a blank login. Authenticated status updates, physical mobile devices, load testing and university policy verification were outside this run. The application and its source code were unchanged.
+[Python suite](Selenium-Automation/suite.py) · [Workflow](.github/workflows/campus.yml) · [Latest log](Evidence/run.txt)
+
+| Test | What it checks | Run 1 | Screenshot |
+| --- | --- | --- | --- |
+| test_catalogue | Mixed-case search and no matches | Pass | [Hostel](Evidence/TC-06-hostel.png) · [Empty result](Evidence/TC-08-empty.png) |
+| test_validation | All three required field errors | Pass | [Validation](Evidence/TC-15-required.png) |
+| test_ticket | Submission, reload, missing ID and lowercase recovery | Pass | [Created](Evidence/TC-17-created.png) · [Tracked](Evidence/TC-21-tracked.png) |
+| test_admin_blank | Rejection of empty credentials | Pass | [Login](Evidence/TC-22-login.png) |
+| test_lost_card | Chat guidance compared with the service page | Fail · BUG-01 | [Chat](Evidence/TC-25-assistant.png) · [Documents](Evidence/TC-26-documents.png) |
+
+### Run locally
+
+Use Python 3.12, Google Chrome and an internet connection. From the repository root, run these commands in a virtual environment.
+
+~~~bash
+python -m pip install selenium==4.29.0
+python Selenium-Automation/suite.py
+~~~
+
+Each test opens a fresh Chrome session. The suite writes PNG files to Evidence and prints results to the terminal. A failed assertion returns a nonzero exit code. Run 1 is red because the lost-card assertion failed.
+
+### Run on GitHub
+
+Open **Actions → Campus browser checks → Run workflow** on main. Changes to the suite or workflow also trigger a run. The workflow saves screenshots and run.txt even when a test fails. For a specific historical result, use that run's evidence commit.
+
+### Scope limits
+
+All requests used synthetic data. Admin coverage ends at blank login rejection. Authenticated updates, physical mobile devices and load testing were outside this review. The roadmap check covers preview labels only.
