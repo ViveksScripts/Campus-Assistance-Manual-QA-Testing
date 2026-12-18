@@ -1,19 +1,10 @@
 test_admin_blank (test_admin.Admin.test_admin_blank) ... ok
-test_fallback (test_assistant.Assistant.test_fallback) ... ERROR
+test_fallback (test_assistant.Assistant.test_fallback) ... ok
 test_lost_card (test_assistant.Assistant.test_lost_card) ... FAIL
 test_category_handoff (test_request.RequestForm.test_category_handoff) ... ok
 test_validation (test_request.RequestForm.test_validation) ... ok
 test_catalogue (test_services.Services.test_catalogue) ... ok
 test_ticket (test_tracking.Tracking.test_ticket) ... ok
-
-======================================================================
-ERROR: test_fallback (test_assistant.Assistant.test_fallback)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "/home/runner/work/Campus-Assistance-Manual-QA-Testing/Campus-Assistance-Manual-QA-Testing/Selenium-Automation/test_assistant.py", line 14, in test_fallback
-    self.assertTrue(self.driver.current_url.startswith(BASE + '/new-request'))
-                                                       ^^^^
-NameError: name 'BASE' is not defined
 
 ======================================================================
 FAIL: test_lost_card (test_assistant.Assistant.test_lost_card)
@@ -24,6 +15,6 @@ Traceback (most recent call last):
 AssertionError: Regex didn't match: '\\bfir\\b|complaint' not found in 'ai assistant\nask about admission, fees, hostel, exams, scholarships and more.\nsahayak assistant\ninstant answers, 24×7, no queue\nonline\nhi! i am sahayak. ask me about admission, fees, hostel, exams, scholarships or certificates.\ni lost my id card. how do i get a duplicate?\nrequest the id card online and collect the printed card from the student services desk.\n1\nfill the id card request form online\n2\nupload a recent photograph and signature\n3\npay the card issue fee\n4\ncollect the card from the student services desk\nview id card details\ni lost my id card. how do i get a duplicate?\nhow do i take admission at csjmu?\nwhat is the last date for admission?\nsend' : BUG-01: missing lost-card document in chat
 
 ----------------------------------------------------------------------
-Ran 7 tests in 20.007s
+Ran 7 tests in 26.461s
 
-FAILED (failures=1, errors=1)
+FAILED (failures=1)
