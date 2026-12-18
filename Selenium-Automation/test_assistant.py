@@ -1,5 +1,5 @@
 import unittest
-from suite import CampusPage
+from suite import CampusPage, BASE
 
 
 class Assistant(CampusPage):
